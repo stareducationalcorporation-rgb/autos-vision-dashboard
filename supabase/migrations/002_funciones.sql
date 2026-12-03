@@ -117,7 +117,7 @@ begin
          round((r->>6)::numeric / 10, 1)         as motor,
          date '2025-01-01' + floor(random() * 365)::int as fecha,
          (8 + floor(power(random(), 1.6) * 160))::int as dias,
-         0.80 + random() * 0.10                  as ratio_costo,
+         (0.80 + random() * 0.10)::numeric       as ratio_costo,
          1 + floor(random() * 3)::int            as k_sede,
          floor(random() * 3)::int                as k_vend,
          1 + floor(random() * array_length(cli_ids, 1))::int as k_cli,

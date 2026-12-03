@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autos Vision · Plan comercial</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Crect width='38' height='38' rx='12' fill='%23241a4a'/%3E%3Cpath d='M8 23h22l-3-6h-16z' fill='none' stroke='%23ff5fd2' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css">
+</head><body>
+<div class="wrap" id="app">
+
+<!-- ===== Login ===== -->
+<section id="vLogin" class="auth" hidden>
+ <div class="pane authbox">
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="12" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.2)"/><path d="M8 23h22l-3-6h-16z M12 23v3M26 23v3" fill="none" stroke="#ff5fd2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Autos Vision</b><span>Plan comercial y gestión de ventas</span></div></div>
+  <h1 id="aTitle" style="font-size:24px;margin-top:22px">Iniciar sesión</h1>
+  <form id="authForm" class="form one" novalidate data-m="login">
+   <label id="aNombreL" hidden>Nombre<input id="aNombre" autocomplete="name" maxlength="80"></label>
+   <label>Correo<input id="aEmail" type="email" autocomplete="email" required></label>
+   <label id="aPassL">Contraseña<input id="aPass" type="password" autocomplete="current-password" required minlength="8"></label>
+   <button class="btn" id="aGo" type="submit">Entrar</button>
+   <p id="aMsg" class="note" role="status"></p>
+  </form>
+  <p class="note" id="aLinks"></p>
+ </div>
+</section>
+
+<!-- ===== Nueva contraseña ===== -->
+<section id="vReset" class="auth" hidden>
+ <div class="pane authbox"><h1 style="font-size:24px">Crear nueva contraseña</h1>
+  <form id="resetForm" class="form one" novalidate>
+   <label>Nueva contraseña<input id="rPass" type="password" autocomplete="new-password" minlength="8" required></label>
+   <label>Repetir contraseña<input id="rPass2" type="password" autocomplete="new-password" minlength="8" required></label>
+   <button class="btn" type="submit">Guardar contraseña</button><p id="rMsg" class="note" role="status"></p>
+  </form></div>
+</section>
+
+<!-- ===== Pendiente de aprobación ===== -->
+<section id="vPend" class="auth" hidden>
+ <div class="pane authbox"><h1 style="font-size:24px">Tu cuenta está pendiente</h1>
+  <p class="sub">Entraste como <b id="pendMail"></b>. Un administrador tiene que asignarte un rol antes de que puedas ver los datos.</p>
+  <div class="ph mt"><button class="btn ghost" id="pendRetry">Volver a comprobar</button><button class="btn ghost" data-salir>Cerrar sesión</button></div></div>
+</section>
+
+<!-- ===== Aplicación ===== -->
+<section id="vApp" hidden>
+<div class="pane top">
+ <div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><defs><linearGradient id="lg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b46cff"/><stop offset="1" stop-color="#ff5fd2"/></linearGradient></defs><rect width="38" height="38" rx="12" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.2)"/><path d="M8 23h22l-3-6h-16z M12 23v3M26 23v3" fill="none" stroke="url(#lg0)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div><b>Plan comercial <span id="pyr" style="display:inline;font-size:inherit;color:inherit"></span></b><span id="src"></span></div></div>
+ <span class="who" id="who"></span><button class="btn ghost sm" data-salir>Salir</button>
+</div>
+<nav class="tabs" id="nav" aria-label="Secciones"></nav>
+
+<div id="vDash">
+ <div class="pane filters" id="dashFilters">
+  <select id="fSeg" aria-label="Segmento"></select><select id="fFuel" aria-label="Combustible"></select><select id="fTr" aria-label="Caja"></select><select id="fSede" aria-label="Sede"></select>
+  <button class="btn ghost" id="fReset">Quitar filtros</button>
+  <button class="btn" id="imp" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M2 11v2.5h12V11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Importar ventas</button>
+  <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls" hidden>
+ </div>
+ <div class="pane mt" id="dashEmpty" hidden><h2>Aún no hay suficientes ventas para el análisis</h2><p class="sub">Hay <b>0</b> ventas registradas. El análisis necesita al menos 30. Regístralas en la pestaña Ventas o impórtalas desde un archivo.</p></div>
+ <div id="dashBody">
+<div class="hero"><div class="meta" id="meta"></div><h1 id="h1"></h1></div>
+<div class="grid k4" id="kpis"></div>
+
+<div class="grid g21 mt">
+ <div class="pane"><div class="ph"><div><h2 id="ofT"></h2><p class="sub" id="ofSub"></p></div><div class="seg" id="ofMet"><button data-v="n" aria-pressed="true">Unidades</button><button data-v="r" aria-pressed="false">Ingresos</button></div></div>
+ <div class="fig big"><svg id="cYear" role="img" aria-label="Ventas por año de modelo"></svg><div class="tip" id="t1"></div></div></div>
+ <div class="pane"><h2>Dependencia del año pico</h2><div class="donut" id="donut"></div><div id="side"></div></div>
+</div>
+
+<div class="grid g11 mt">
+ <div class="pane"><h2 id="enT"></h2><p class="sub" id="enSub"></p><div class="fig"><svg id="cFuel" role="img" aria-label="Mezcla de combustible por año de modelo"></svg><div class="tip" id="t2"></div></div>
+ <div class="legend"><span><i style="background:var(--fd)"></i>Diésel</span><span><i style="background:var(--fp)"></i>Gasolina</span><span><i style="background:var(--fh)"></i>Híbrido, eléctrico y otros</span></div></div>
+ <div class="pane"><h2 id="trT"></h2><p class="sub" id="trSub"></p><div class="fig"><svg id="cMan" role="img" aria-label="Porcentaje con caja manual por año de modelo"></svg><div class="tip" id="t3"></div></div></div>
+</div>
+
+<div class="grid g11 mt">
+ <div class="pane"><h2 id="dpT"></h2><p class="sub" id="dpSub"></p><div class="fig sm"><svg id="cAge" role="img" aria-label="Precio mediano por antigüedad"></svg><div class="tip" id="t4"></div></div>
+ <h3 class="mt">Pérdida de valor por año, por segmento</h3><div class="rows" id="segDep"></div><p class="note">Comparando autos del mismo modelo y kilometraje.</p></div>
+ <div class="pane"><h2>Calculadora de valor</h2><p class="sub" id="kSub"></p><div class="form">
+ <label>Modelo<select id="kModel"></select></label><label>Año del modelo<select id="kYear"></select></label>
+ <label id="kKmL">Kilometraje<input type="number" id="kKm" min="0" max="400000" step="1000"></label><label>Combustible<select id="kFuel"></select></label>
+ <label>Caja<select id="kTr"></select></label><label>Motor (litros)<input type="number" id="kEng" min="0" max="8" step="0.1"></label></div>
+ <div class="res" id="kRes"></div></div>
+</div>
+
+<div class="grid g11 mt">
+ <div class="pane"><div class="ph"><div><h2>Qué modelos sostienen el negocio</h2><p class="sub">Los 12 principales del filtro actual. Los SUV van resaltados.</p></div><div class="seg" id="mxMet"><button data-v="r" aria-pressed="true">Ingresos</button><button data-v="n" aria-pressed="false">Unidades</button></div></div><div class="rows" id="models"></div></div>
+ <div class="pane"><h2 id="sgT"></h2><p class="sub" id="sgSub"></p>
+ <p class="note" style="margin:14px 0 0">Unidades</p><div class="stack" id="sbN"></div><p class="note" style="margin:8px 0 0">Ingresos</p><div class="stack" id="sbR"></div><div class="legend" id="sgLeg"></div>
+ <h3 class="mt">Ingresos por rango de precio</h3><div class="rows" id="bands"></div></div>
+</div>
+
+<div class="grid g11 mt">
+ <div class="pane"><div class="ph"><div><h2>Ventas por mes</h2><p class="sub" id="mesSub"></p></div><div class="seg" id="mesMet"><button data-v="n" aria-pressed="true">Unidades</button><button data-v="r" aria-pressed="false">Ingresos</button><button data-v="g" aria-pressed="false">Margen</button></div></div>
+ <div class="fig"><svg id="cMes" role="img" aria-label="Ventas por mes"></svg><div class="tip" id="t5"></div></div></div>
+ <div class="pane"><h2>Ingresos por vendedor</h2><p class="sub" id="vendNote"></p><div class="rows" id="vendRows"></div>
+ <h3 class="mt">Ingresos por sede</h3><div class="rows" id="sedeRows"></div><p class="note" id="sedeNote"></p></div>
+</div>
+<div class="hero" style="margin-top:34px"><h1 style="font-size:clamp(22px,2.6vw,30px)" id="prT"></h1><p class="sub">Calculadas sobre todas las ventas, sin filtros.</p></div>
+<div class="grid g5" id="preds"></div>
+<div class="pane mt"><details><summary>Datos, método y límites</summary><p class="note" id="method"></p></details></div>
+ </div>
+</div>
+
+<div id="vCrud" hidden></div>
+</section>
+</div>
+
+<!-- ===== Importar ===== -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="pane">
+<div class="ph"><h2 id="mt">Importar ventas a la base de datos</h2><button class="btn ghost sm" id="mclose">Cerrar</button></div>
+<p class="sub">Sube un CSV o Excel con un auto vendido por fila. Cada fila crea un vehículo vendido y su venta. Todo el lote se guarda completo o no se guarda nada.</p>
+<ul><li>Obligatorias: <code>Modelo</code>, <code>Año</code> del modelo y <code>Precio</code>.</li>
+<li>Opcionales: <code>Marca</code> (por defecto BMW), <code>Kilometraje</code>, <code>Combustible</code>, <code>Caja</code>, <code>Motor</code>, <code>Segmento</code>, <code>Fecha</code> de venta.</li>
+<li>Los modelos y marcas que no existan se crean automáticamente.</li></ul>
+<div class="drop-area" id="darea" tabindex="0" role="button">Haz clic para elegir un archivo</div>
+<div id="impPrev" class="mt"></div>
+<div id="impStep2" hidden>
+ <p class="note">Estos datos se aplican a todas las filas del archivo:</p>
+ <div class="form">
+  <label>Sede *<select id="iSede"></select></label>
+  <label>Vendedor *<select id="iVend"></select></label>
+  <label style="grid-column:1/-1">Cliente *<div id="iCli"></div><small class="note">Busca por nombre o documento. Para ventas sin cliente identificado, crea uno genérico en Clientes.</small></label>
+  <label>Fecha para filas sin fecha *<input type="date" id="iFecha"></label>
+ </div>
+ <div class="ph mt"><span></span><button class="btn" id="iGo">Importar a la base de datos</button></div>
+</div>
+</div></div>
+
+<!-- ===== Formularios y confirmación ===== -->
+<div class="modal" id="formModal" role="dialog" aria-modal="true"><div class="pane wide"></div></div>
+<div class="modal" id="confirmModal" role="alertdialog" aria-modal="true"><div class="pane"><h2></h2><p class="sub"></p>
+ <div class="ph mt"><button class="btn ghost" data-no>Cancelar</button><button class="btn danger" data-ok>Eliminar</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body></html>
